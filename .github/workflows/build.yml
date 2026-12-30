@@ -1,0 +1,24 @@
+name: Build IPA
+on: [push]
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Install Theos
+        run: |
+          git clone --recursive https://github.com/theos/theos.git $THEOS
+          chmod +x $THEOS/bin/make
+      - name: Compile and Package
+        env:
+          THEOS: ${{ github.workspace }}/theos
+        run: |
+          # Compila a dylib e o launcher
+          ./Scripts/build_theos.sh
+          # Empacota em IPA unsigned
+          ./Scripts/package_ipa_theos.sh
+      - name: Upload IPA
+        uses: actions/upload-artifact@v3
+        with:
+          name: FFPatch-iPhone13Pro
+          path: build/*.ipa
